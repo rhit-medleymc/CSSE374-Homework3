@@ -82,7 +82,7 @@ public class GuitarInventoryTester {
 	// a new text file "guitar_inventory_output.txt".
 	private void runApp() {
 		String dataFileName = "guitar_inventory.txt";
-		String directoryName = "resources/";
+		String directoryName = "HW 3 2025-6 Adapter/resources/";
 		Inventory inventory = new Inventory();
 		// This call uses the text-based loader to initialize the inventory
 		this.initializeInventory(inventory, dataFileName, directoryName);
