@@ -64,15 +64,19 @@ public class GuitarInventoryTester {
 
 	// This method reads the text-based guitar inventory file:
 	private void initializeInventory(Inventory inventory, String dataFileName, String directoryName) {
-		Loader textBasedLoader = null;
+		Loader loader = null;
 		try {
-			textBasedLoader = new Loader(dataFileName, directoryName);
+			if(dataFileName.endsWith(".txt")){
+				loader = new TextLoader(dataFileName, directoryName);
+			}else if(dataFileName.endsWith(".json")){
+				loader = new JsonLoader(dataFileName, directoryName);
+			}
 		} catch (IOException e) {
 			System.out.println(">>Error opening guitar inventory file.");
 			e.printStackTrace();
 		}
 		//System.out.println("Loading data from file "+dataFileName+" in directory "+directoryName);
-		InventoryLoader.loadInventory(inventory, textBasedLoader); 
+		InventoryLoader.loadInventory(inventory, loader); 
 		System.out.println("Loaded guitar inventory, size = "+inventory.getSize());
 	}
 
@@ -81,8 +85,15 @@ public class GuitarInventoryTester {
 	// creates one new guitar and adds it to inventory, and writes out the results to
 	// a new text file "guitar_inventory_output.txt".
 	private void runApp() {
-		String dataFileName = "guitar_inventory.txt";
-		String directoryName = "HW 3 2025-6 Adapter/resources/";
+		System.out.println("Please specify an input file (assumed to be in recources directory, JSON and txt accepted)");
+		Scanner startUpScanner = new Scanner(System.in);
+		String dataFileName = startUpScanner.nextLine();
+		System.out.println("Please specify an output file");
+		String outputFileName = startUpScanner.nextLine();
+		startUpScanner.close();
+
+		// String dataFileName = "guitar_inventory.txt";
+		String directoryName = "resources/";
 		Inventory inventory = new Inventory();
 		// This call uses the text-based loader to initialize the inventory
 		this.initializeInventory(inventory, dataFileName, directoryName);
@@ -95,8 +106,13 @@ public class GuitarInventoryTester {
 		System.out.println("After removing 77023 and adding 12345, all guitars in inventory are:"); // Show what we read in:
 		System.out.println(inventory);
 		// And try writing it out to a different file, for comparison:
-		String outputFileName = "guitar_inventory_output.txt";
-		Saver saver = new Saver(outputFileName, directoryName); // The text file saver
+		// String outputFileName = "guitar_inventory_output.json";
+		Saver saver = null;
+		if(!outputFileName.endsWith(".json")){
+			saver = new TextSaver(outputFileName, directoryName);
+		}else{
+			saver = new JsonSaver(outputFileName, directoryName);
+		}
 		InventorySaver.saveInventory(inventory, saver); // Used here by the standard inventory saver
 		System.out.println("Revised inventory written to "+outputFileName);
 	}
